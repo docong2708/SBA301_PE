@@ -8,23 +8,24 @@ import axiosClient from "../utils/axiosClient";
 const AddNewShoes = () => {
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState({});   // validation errors for form fields
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState({   // form data state
     name: "",
     price: "",
     manufacturer: "",
     productionDate: "",
     importDate: "",
     category: "",
+ //   categories: [],    //use for checkbox group
   });
 
-  useEffect(() => {
+  useEffect(() => {    // Fetch categories for dropdown
     const fetCategories = async () => {
       try {
         const response = await axiosClient.get("/api/categories");
 
-        setCategories(response.data);
+        setCategories(response.data?.content || response.data || []);
       } catch (error) {
         console.log(error);
       }
@@ -35,7 +36,7 @@ const AddNewShoes = () => {
 
   // Check duplicate name
 
-  const checkDuplicateName = async (name) => {
+  const checkDuplicateName = async (name) => { // Call API to check if shoes name already exists
     try {
       const response = await axiosClient.get("/api/shoes/search", {
         params: {
@@ -70,7 +71,8 @@ const AddNewShoes = () => {
         manufacturer: form.manufacturer.trim(),
         productionDate: form.productionDate,
         importDate: form.importDate || null,
-        category: form.category,
+        categoryId: form.category,
+//        categories: form.categories,   //use for checkbox group
       };
 
       await axiosClient.post("/api/shoes", payload);
@@ -83,6 +85,18 @@ const AddNewShoes = () => {
       alert(error.response?.data?.message || "Error!");
     }
   };
+
+
+  //handle checkbox change for categories (if using checkbox group instead of dropdown)
+  // const handleCategoryChange = (e) => {
+  //   const { value, checked } = e.target;
+  //   setForm((prev) => {
+  //     const newCategories = checked
+  //       ? [...prev.categories, value]
+  //       : prev.categories.filter((c) => c !== value);
+  //     return { ...prev, categories: newCategories };
+  //   });
+  // };
 
   //validate form data before submit
 
@@ -235,7 +249,7 @@ const AddNewShoes = () => {
             >
               <option value=""></option>
               {categories.map((c) => (
-                <option key={c.id} value={c.categoryName}>
+                <option key={c.id} value={c.id}>
                   {c.categoryName}
                 </option>
               ))}
@@ -245,6 +259,26 @@ const AddNewShoes = () => {
             </Form.Control.Feedback>
           </Col>
         </Row>
+
+        {/* <Row className="mt-4 align-items-start">
+          <Col md={2}>Category:</Col>
+          <Col md={6}>
+            {categories.map((c) => (
+              <Form.Check
+                key={c.id}
+                type="checkbox"
+                label={c.categoryName}
+                value={c.id} // 🔥 nên dùng id
+                checked={form.categories?.includes(String(c.id))}
+                onChange={handleCategoryChange}
+              />
+            ))}
+
+            {errors.category && (
+              <div className="text-danger">{errors.category}</div>
+            )}
+          </Col>
+        </Row> */}
 
         {/* BUTTON */}
         <Row className="mt-5 mb-4">
