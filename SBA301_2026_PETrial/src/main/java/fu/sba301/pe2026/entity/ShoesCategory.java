@@ -19,4 +19,7 @@ public class ShoesCategory {
     private String categoryName;
     @Column(name = "description")
     private String description;
+//    @ManyToMany
+//    @JoinColumn(name = "shoes_id")
+//    private Shoes shoes;
 }

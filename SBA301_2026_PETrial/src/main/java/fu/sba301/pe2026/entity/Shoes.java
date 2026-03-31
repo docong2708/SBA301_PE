@@ -31,4 +31,7 @@ public class Shoes {
     @ManyToOne
     @JoinColumn(name = "category_id")
     private ShoesCategory shoesCategory;
+//    @ManyToMany
+//    @JoinColumn(name = "categories_id")
+//    private ShoesCategory shoesCategories;
 }
